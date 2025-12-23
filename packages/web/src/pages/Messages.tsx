@@ -70,12 +70,9 @@ function ChatList({
   config?: { display?: { use12hClock?: boolean } };
   t: any;
 }) {
+  // Все хуки должны вызываться до условного возврата
   const isMobile = useIsMobile();
   const { i18n } = useTranslation();
-
-  if (!isMobile) {
-    return null;
-  }
 
   // Функция для форматирования времени
   const formatTime = (timestamp: number) => {
@@ -149,6 +146,11 @@ function ChatList({
       .filter((item): item is NonNullable<typeof item> => item !== null)
       .sort((a, b) => b.lastMessageTime - a.lastMessageTime);
   }, [nodes, getMessages, getMyNode]);
+
+  // Условный возврат только после всех хуков
+  if (!isMobile) {
+    return null;
+  }
 
   return (
     <div className="flex-1 overflow-y-auto w-full pb-20 safe-area-inset-bottom">
@@ -378,13 +380,13 @@ export const MessagesPage = () => {
           } else {
             const myNode = getMyNode();
             if (myNode) {
-              setMessageState({
-                type: MessageType.Direct,
+            setMessageState({
+              type: MessageType.Direct,
                 nodeA: myNode.num,
-                nodeB: numericChatId,
-                messageId,
-                newState: MessageState.Ack,
-              });
+              nodeB: numericChatId,
+              messageId,
+              newState: MessageState.Ack,
+            });
             }
           }
         } else {
@@ -403,13 +405,13 @@ export const MessagesPage = () => {
         } else {
           const myNode = getMyNode();
           if (myNode) {
-            setMessageState({
-              type: MessageType.Direct,
+          setMessageState({
+            type: MessageType.Direct,
               nodeA: myNode.num,
-              nodeB: numericChatId,
-              messageId: failedId,
-              newState: MessageState.Failed,
-            });
+            nodeB: numericChatId,
+            messageId: failedId,
+            newState: MessageState.Failed,
+          });
           }
         }
       }
@@ -419,38 +421,38 @@ export const MessagesPage = () => {
 
   const renderChatContent = () => {
     try {
-      switch (chatType) {
-        case MessageType.Broadcast:
-          return (
-            <ChannelChat
-              messages={getMessages({
-                type: MessageType.Broadcast,
-                channelId: numericChatId,
-              }).reverse()}
-            />
-          );
+    switch (chatType) {
+      case MessageType.Broadcast:
+        return (
+          <ChannelChat
+            messages={getMessages({
+              type: MessageType.Broadcast,
+              channelId: numericChatId,
+            }).reverse()}
+          />
+        );
         case MessageType.Direct: {
           const myNode = getMyNode();
           if (!myNode) {
             return <SelectMessageChat />;
           }
-          return (
-            <ChannelChat
-              messages={getMessages({
-                type: MessageType.Direct,
+        return (
+          <ChannelChat
+            messages={getMessages({
+              type: MessageType.Direct,
                 nodeA: myNode.num,
-                nodeB: numericChatId,
-              }).reverse()}
-            />
-          );
+              nodeB: numericChatId,
+            }).reverse()}
+          />
+        );
         }
-        default:
+      default:
           return <SelectMessageChat />;
       }
     } catch (error) {
       // Если MessageStore еще не создан, показываем пустой чат
       console.warn("MessageStore not ready yet:", error);
-      return <SelectMessageChat />;
+        return <SelectMessageChat />;
     }
   };
 
@@ -467,9 +469,9 @@ export const MessagesPage = () => {
                 (channel.index === 0
                   ? t("page.broadcastLabel", { ns: "channels" })
                   : t("page.channelLabel", {
-                    index: channel.index,
-                    ns: "channels",
-                  }))
+                      index: channel.index,
+                      ns: "channels",
+                    }))
               }
               active={
                 numericChatId === channel.index &&
@@ -555,23 +557,23 @@ export const MessagesPage = () => {
 
   return (
     <>
-      <PageLayout
+    <PageLayout
         label={
           showChatList
             ? t("page.title", { ns: "messages" })
             : `${t("page.title", {
-              interpolation: { escapeValue: false },
-              chatName:
-                isBroadcast && currentChannel
-                  ? getChannelName(currentChannel)
-                  : isDirect && otherNode
-                    ? (otherNode.user?.longName ?? t("unknown.longName"))
-                    : t("emptyState.title"),
+        interpolation: { escapeValue: false },
+        chatName:
+          isBroadcast && currentChannel
+            ? getChannelName(currentChannel)
+            : isDirect && otherNode
+              ? (otherNode.user?.longName ?? t("unknown.longName"))
+              : t("emptyState.title"),
             })}`
         }
         rightBar={!isMobile ? rightSidebar : undefined}
         leftBar={!isMobile ? leftSidebar : undefined}
-        actions={
+      actions={
           isMobile && showChat
             ? [
               {
@@ -602,27 +604,27 @@ export const MessagesPage = () => {
                 : []),
             ]
             : !isMobile && isDirect && otherNode
-              ? [
-                {
-                  key: "encryption",
-                  icon: otherNode.user?.publicKey?.length
-                    ? LockIcon
-                    : LockOpenIcon,
-                  iconClasses: otherNode.user?.publicKey?.length
-                    ? "text-green-600"
-                    : "text-yellow-300",
-                  onClick() {
-                    toast({
-                      title: otherNode.user?.publicKey?.length
-                        ? t("toast.messages.pkiEncryption.title")
-                        : t("toast.messages.pskEncryption.title"),
-                    });
-                  },
+          ? [
+              {
+                key: "encryption",
+                icon: otherNode.user?.publicKey?.length
+                  ? LockIcon
+                  : LockOpenIcon,
+                iconClasses: otherNode.user?.publicKey?.length
+                  ? "text-green-600"
+                  : "text-yellow-300",
+                onClick() {
+                  toast({
+                    title: otherNode.user?.publicKey?.length
+                      ? t("toast.messages.pkiEncryption.title")
+                      : t("toast.messages.pskEncryption.title"),
+                  });
                 },
-              ]
-              : []
-        }
-      >
+              },
+            ]
+          : []
+      }
+    >
         {showChatList ? (
           // Показываем список чатов на мобильных
           <ChatList
@@ -649,14 +651,14 @@ export const MessagesPage = () => {
             hasNodeError={hasNodeError}
             getMessages={getMessages}
             getMyNode={getMyNode}
-            config={useDevice().config}
+            config={config}
             t={t}
           />
         ) : (
           // Показываем переписку
           <div className="flex flex-1 flex-col min-h-0 overflow-hidden w-full" style={isMobile ? { width: "100%", maxWidth: "100vw", minWidth: 0, margin: 0, padding: 0, boxSizing: "border-box", transform: "none" } : undefined}>
             <div className="flex-1 min-h-0 overflow-hidden flex flex-col w-full pb-20" style={isMobile ? { width: "100%", maxWidth: "100vw", minWidth: 0, margin: 0, padding: 0, boxSizing: "border-box", transform: "none" } : undefined}>
-              {renderChatContent()}
+        {renderChatContent()}
             </div>
           </div>
         )}
@@ -675,14 +677,14 @@ export const MessagesPage = () => {
       {/* Обычный input для десктопа */}
       {!isMobile && showChat && (isBroadcast || isDirect) && (
         <div className="shrink-0">
-          <MessageInput
-            to={isDirect ? numericChatId : MessageType.Broadcast}
-            onSend={sendText}
-            maxBytes={200}
+            <MessageInput
+              to={isDirect ? numericChatId : MessageType.Broadcast}
+              onSend={sendText}
+              maxBytes={200}
             floating={false}
-          />
-        </div>
-      )}
+            />
+            </div>
+          )}
 
       {/* Mobile Sidebars */}
       {isMobile && (
@@ -738,7 +740,7 @@ export const MessagesPage = () => {
                 onChange={(e) => setSearchTerm(e.target.value)}
                 showClearButton={!!searchTerm}
               />
-            </div>
+        </div>
             <SidebarSection label="" className="px-0 py-2">
               {filteredNodes()?.map((node) => (
                 <SidebarButton

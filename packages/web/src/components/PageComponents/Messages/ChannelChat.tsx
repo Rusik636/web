@@ -150,9 +150,9 @@ export const ChannelChat = ({ messages = [] }: ChannelChatProps) => {
   }
 
   return (
-    <div 
+    <div
       className="flex-1 overflow-y-auto min-h-0 w-full"
-      style={{ 
+      style={{
         WebkitOverflowScrolling: "touch",
         overscrollBehavior: "contain",
         width: "100%",
@@ -166,7 +166,7 @@ export const ChannelChat = ({ messages = [] }: ChannelChatProps) => {
     >
       <ul className={cn(
         "flex flex-col-reverse w-full min-h-full",
-        isMobile ? "px-3 py-3" : "px-4 py-4"
+        isMobile ? "px-3 py-3 pb-24" : "px-4 py-4 pb-4"
       )}>
         {groups.map(({ dayKey, label, items }) => (
           <Fragment key={dayKey}>

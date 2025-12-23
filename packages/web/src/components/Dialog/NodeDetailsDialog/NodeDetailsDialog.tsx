@@ -56,13 +56,13 @@ export const NodeDetailsDialog = ({
 }: NodeDetailsDialogProps) => {
   const { t } = useTranslation("dialog");
   const { setDialogOpen, connection } = useDevice();
-  const { getNode } = useNodeDB();
+  const nodeDB = useNodeDB();
   const navigate = useNavigate();
   const { setNodeNumToBeRemoved, nodeNumDetails } = useAppStore();
   const { updateFavorite } = useFavoriteNode();
   const { updateIgnored } = useIgnoreNode();
 
-  const node = getNode(nodeNumDetails);
+  const node = nodeDB?.getNode?.(nodeNumDetails);
 
   const [isFavoriteState, setIsFavoriteState] = useState<boolean>(
     node?.isFavorite ?? false,

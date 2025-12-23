@@ -70,7 +70,7 @@ export const CommandPalette = () => {
   } = useAppStore();
   const { getDevices } = useDeviceStore();
   const { setDialogOpen, connection } = useDevice();
-  const { getNode } = useNodeDB();
+  const nodeDB = useNodeDB();
   const { pinnedItems, togglePinnedItem } = usePinnedItems({
     storageName: "pinnedCommandMenuGroups",
   });
@@ -133,7 +133,9 @@ export const CommandPalette = () => {
             })
             .map((device) => {
               const myNodeNum = device.hardware?.myNodeNum;
-              const node = getNode(myNodeNum);
+              const node = myNodeNum !== undefined && nodeDB?.getNode
+                ? nodeDB.getNode(myNodeNum)
+                : undefined;
               return {
                 label:
                   node?.user?.longName ??

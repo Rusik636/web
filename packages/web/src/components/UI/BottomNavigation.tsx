@@ -133,8 +133,8 @@ export const BottomNavigation = () => {
                   className={cn(
                     "transition-all duration-200",
                     active && "scale-110",
+                    active ? "stroke-[2.5]" : "stroke-2"
                   )}
-                  strokeWidth={active ? 2.5 : 2}
                 />
                 {item.count !== undefined && item.count > 0 && (
                   <span

@@ -49,9 +49,9 @@ export const PageLayout = ({
 
   return (
     <div style={isMobile ? { width: "100%", maxWidth: "100vw", minWidth: 0, margin: 0, padding: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", position: "relative", left: 0, right: 0 } : { width: "100%", boxSizing: "border-box" }}>
-      <ErrorBoundary FallbackComponent={ErrorPage}>
-        {/* Mobile Header - только на мобильных */}
-        {isMobile && <MobileHeader />}
+    <ErrorBoundary FallbackComponent={ErrorPage}>
+        {/* Mobile Header - скрыт по запросу */}
+        {/* {isMobile && <MobileHeader />} */}
 
         <div className={cn(
           "flex flex-1 bg-background text-foreground min-h-0",
@@ -72,42 +72,42 @@ export const PageLayout = ({
         <div className="flex flex-1 flex-col min-w-0 min-h-0" style={isMobile ? { width: "100%", maxWidth: "100vw", flex: "1 1 100%", minWidth: 0, margin: 0, padding: 0, position: "relative", left: 0, right: 0, boxSizing: "border-box", transform: "none" } : { width: "100%", boxSizing: "border-box" }}>
           {/* Desktop Header */}
           {!isMobile && (
-            <header
-              className={cn(
+          <header
+            className={cn(
                 "flex h-14 shrink-0 items-center border-b border-slate-200 dark:border-slate-800 bg-background-primary",
                 "px-4",
-                topBarClassName,
-              )}
-            >
-              <div className="flex flex-1 items-center justify-between min-w-0">
+              topBarClassName,
+            )}
+          >
+            <div className="flex flex-1 items-center justify-between min-w-0">
                 <h1 className="text-lg font-semibold text-foreground truncate">
-                  {label}
+                {label}
                 </h1>
                 {actions && actions.length > 0 && (
                   <div className="flex items-center gap-2 shrink-0 ml-4">
                     {actions.map((action) => (
-                      <button
-                        key={action.key}
-                        type="button"
-                        disabled={action.disabled || action.isLoading}
-                        className={cn(
+                    <button
+                      key={action.key}
+                      type="button"
+                      disabled={action.disabled || action.isLoading}
+                      className={cn(
                           "flex items-center gap-2 px-3 py-1.5 rounded-md",
                           "text-sm font-medium text-foreground",
                           "transition-colors duration-150",
                           "hover:bg-slate-100 dark:hover:bg-slate-800",
-                          "disabled:opacity-50 disabled:cursor-not-allowed",
-                          action.className,
-                        )}
-                        onClick={action.onClick}
+                        "disabled:opacity-50 disabled:cursor-not-allowed",
+                        action.className,
+                      )}
+                      onClick={action.onClick}
                         aria-label={action.ariaLabel || action.label || `Action ${action.key}`}
-                        aria-disabled={action.disabled}
-                        aria-busy={action.isLoading}
-                      >
-                        {action.icon &&
-                          (action.isLoading ? (
+                      aria-disabled={action.disabled}
+                      aria-busy={action.isLoading}
+                    >
+                      {action.icon &&
+                        (action.isLoading ? (
                             <Spinner size="sm" />
-                          ) : (
-                            <action.icon
+                        ) : (
+                          <action.icon
                               className={cn("h-4 w-4", action.iconClasses)}
                             />
                           ))}
@@ -176,13 +176,13 @@ export const PageLayout = ({
                               <Spinner size="sm" />
                             ) : (
                               <ActionIcon
-                                className={cn("h-5 w-5", action.iconClasses)}
-                              />
-                            ))}
-                        </button>
-                      );
-                    })}
-                </div>
+                            className={cn("h-5 w-5", action.iconClasses)}
+                          />
+                        ))}
+                    </button>
+                  );
+                })}
+              </div>
               )}
             </div>
           )}
@@ -217,7 +217,7 @@ export const PageLayout = ({
           </aside>
         )}
       </div>
-      </ErrorBoundary>
+    </ErrorBoundary>
     </div>
   );
 };

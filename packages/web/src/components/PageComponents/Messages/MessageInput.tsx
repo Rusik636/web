@@ -16,13 +16,47 @@ export interface MessageInputProps {
 }
 
 export const MessageInput = ({ onSend, to, maxBytes, floating = false }: MessageInputProps) => {
-  const { setDraft, getDraft, clearDraft } = useMessages();
+  const messageStore = useMessages();
   const { t } = useTranslation("messages");
   const isMobile = useIsMobile();
 
   const calculateBytes = (text: string) => new Blob([text]).size;
 
-  const initialDraft = getDraft(to);
+  // Безопасно получаем draft, если store готов
+  const getDraftSafe = (key: Types.Destination): string => {
+    if (!messageStore?.getDraft) {
+      return "";
+    }
+    try {
+      return messageStore.getDraft(key);
+    } catch {
+      return "";
+    }
+  };
+
+  const setDraftSafe = (key: Types.Destination, message: string): void => {
+    if (!messageStore?.setDraft) {
+      return;
+    }
+    try {
+      messageStore.setDraft(key, message);
+    } catch {
+      // Игнорируем ошибки, если store еще не готов
+    }
+  };
+
+  const clearDraftSafe = (key: Types.Destination): void => {
+    if (!messageStore?.clearDraft) {
+      return;
+    }
+    try {
+      messageStore.clearDraft(key);
+    } catch {
+      // Игнорируем ошибки, если store еще не готов
+    }
+  };
+
+  const initialDraft = getDraftSafe(to);
   const [localDraft, setLocalDraft] = useState(initialDraft);
   const [messageBytes, setMessageBytes] = useState(() =>
     calculateBytes(initialDraft),
@@ -35,7 +69,7 @@ export const MessageInput = ({ onSend, to, maxBytes, floating = false }: Message
     if (byteLength <= maxBytes) {
       setLocalDraft(newValue);
       setMessageBytes(byteLength);
-      setDraft(to, newValue);
+      setDraftSafe(to, newValue);
     }
   };
 
@@ -49,33 +83,37 @@ export const MessageInput = ({ onSend, to, maxBytes, floating = false }: Message
     startTransition(() => {
       onSend(localDraft.trim());
       setLocalDraft("");
-      clearDraft(to);
+      clearDraftSafe(to);
     });
   };
 
   return (
     <div className={cn(
-      floating 
-        ? "fixed bottom-0 left-0 right-0 z-[60]"
+      floating
+        ? "fixed left-0 right-0 z-[60]"
         : "w-full shrink-0",
+      floating && isMobile
+        ? "bottom-4 safe-area-inset-bottom"
+        : floating
+          ? "bottom-0"
+          : "",
       floating
         ? "bg-transparent"
         : "bg-gradient-to-t from-background-primary via-background-primary/98 to-background-primary/95",
       floating
         ? ""
         : "backdrop-blur-xl supports-[backdrop-filter]:bg-background-primary/80",
-      floating 
+      floating
         ? ""
         : "border-t border-slate-200/60 dark:border-slate-800/60 shadow-[0_-4px_20px_-2px_rgba(0,0,0,0.05)] dark:shadow-[0_-4px_20px_-2px_rgba(0,0,0,0.3)]",
-      isMobile && floating && "pb-4 safe-area-inset-bottom px-4",
+      isMobile && floating && "px-4 sm:px-6",
       isMobile && !floating && "pb-28 safe-area-inset-bottom relative z-[60]"
     )}>
       {floating ? (
-        <div className="max-w-4xl mx-auto px-4">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6">
           <div className={cn(
             "rounded-full",
             "bg-slate-100 dark:bg-slate-800",
-            "backdrop-blur-xl",
             "border border-slate-200/50 dark:border-slate-700/50",
             "shadow-[0_8px_32px_-4px_rgba(0,0,0,0.1)] dark:shadow-[0_8px_32px_-4px_rgba(0,0,0,0.4)]",
             "transition-all duration-200"
@@ -98,7 +136,7 @@ export const MessageInput = ({ onSend, to, maxBytes, floating = false }: Message
                 )}
                 aria-label="Добавить"
               >
-                <Plus size={18} strokeWidth={2.5} />
+                <Plus size={18} className="stroke-[2.5]" />
               </button>
 
               {/* Input поле */}
@@ -140,7 +178,7 @@ export const MessageInput = ({ onSend, to, maxBytes, floating = false }: Message
                     )}
                     aria-label="Голосовой ввод"
                   >
-                    <Mic size={18} strokeWidth={2} />
+                    <Mic size={18} className="stroke-2" />
                   </button>
                 )}
                 <Button
@@ -162,7 +200,7 @@ export const MessageInput = ({ onSend, to, maxBytes, floating = false }: Message
                   disabled={!localDraft.trim()}
                 >
                   {localDraft.trim() ? (
-                    <SendIcon size={16} strokeWidth={2.5} />
+                    <SendIcon size={16} className="stroke-[2.5]" />
                   ) : (
                     <div className="h-3 w-3 rounded-sm bg-white" />
                   )}
@@ -212,8 +250,8 @@ export const MessageInput = ({ onSend, to, maxBytes, floating = false }: Message
                   messageBytes > maxBytes * 0.9
                     ? "text-amber-600 dark:text-amber-400"
                     : messageBytes > maxBytes * 0.75
-                    ? "text-slate-600 dark:text-slate-400"
-                    : "text-slate-500/70 dark:text-slate-500/70"
+                      ? "text-slate-600 dark:text-slate-400"
+                      : "text-slate-500/70 dark:text-slate-500/70"
                 )}>
                   {messageBytes}/{maxBytes}
                 </span>
@@ -228,8 +266,8 @@ export const MessageInput = ({ onSend, to, maxBytes, floating = false }: Message
                 messageBytes > maxBytes * 0.9
                   ? "text-amber-600 dark:text-amber-400"
                   : messageBytes > maxBytes * 0.75
-                  ? "text-slate-600 dark:text-slate-400"
-                  : "text-slate-500/70 dark:text-slate-500/70"
+                    ? "text-slate-600 dark:text-slate-400"
+                    : "text-slate-500/70 dark:text-slate-500/70"
               )}>
                 {messageBytes}/{maxBytes}
               </span>
@@ -253,8 +291,8 @@ export const MessageInput = ({ onSend, to, maxBytes, floating = false }: Message
               aria-label={t("sendMessage.sendButton")}
               disabled={!localDraft.trim()}
             >
-              <SendIcon 
-                size={isMobile ? 22 : 20} 
+              <SendIcon
+                size={isMobile ? 22 : 20}
                 className={cn(
                   "transition-transform duration-200",
                   localDraft.trim() && "group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

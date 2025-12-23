@@ -35,7 +35,7 @@ export const MobileHeader = () => {
   const { t } = useTranslation("ui");
   const { openMobile, setOpenMobile } = useSidebar();
   const { hardware, metadata, unreadCounts } = useDevice();
-  const { getNode, getNodesLength } = useNodeDB();
+  const nodeDB = useNodeDB();
   const { setCommandPaletteOpen } = useAppStore();
   const navigate = useNavigate({ from: "/" });
   const location = useLocation();
@@ -47,9 +47,11 @@ export const MobileHeader = () => {
     useFirstSavedConnection();
 
   // Вычисляем значения после всех хуков
-  const myNode = getNode(hardware.myNodeNum);
-  const numUnread = [...unreadCounts.values()].reduce((sum, v) => sum + v, 0);
-  const nodeCount = Math.max(getNodesLength() - 1, 0);
+  const myNode = hardware?.myNodeNum !== undefined && nodeDB?.getNode
+    ? nodeDB.getNode(hardware.myNodeNum)
+    : undefined;
+  const numUnread = unreadCounts ? [...unreadCounts.values()].reduce((sum, v) => sum + v, 0) : 0;
+  const nodeCount = nodeDB?.getNodesLength ? Math.max(nodeDB.getNodesLength() - 1, 0) : 0;
   const myMetadata = metadata.get(0);
 
   const pages: NavLink[] = [
