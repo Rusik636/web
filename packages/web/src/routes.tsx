@@ -41,16 +41,16 @@ const messagesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/messages",
   component: MessagesPage,
-  beforeLoad: ({ params }) => {
-    const DEFAULT_CHANNEL = 0;
-
-    if (Object.values(params).length === 0) {
-      throw redirect({
-        to: `/messages/broadcast/${DEFAULT_CHANNEL}`,
-        replace: true,
-      });
-    }
-  },
+  // Убрали автоматический редирект, чтобы на мобильных можно было показывать список чатов
+  // beforeLoad: ({ params }) => {
+  //   const DEFAULT_CHANNEL = 0;
+  //   if (Object.values(params).length === 0) {
+  //     throw redirect({
+  //       to: `/messages/broadcast/${DEFAULT_CHANNEL}`,
+  //       replace: true,
+  //     });
+  //   }
+  // },
 });
 
 export const messagesWithParamsRoute = createRoute({

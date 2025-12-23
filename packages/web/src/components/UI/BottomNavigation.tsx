@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import { useDevice, useNodeDB } from "@core/stores";
+import useLocalStorage from "@core/hooks/useLocalStorage.ts";
 import type React from "react";
 
 interface NavItem {
@@ -26,10 +27,14 @@ export const BottomNavigation = () => {
   const navigate = useNavigate({ from: "/" });
   const location = useLocation();
   const { unreadCounts } = useDevice();
-  const { getNodesLength } = useNodeDB();
+  const nodeDB = useNodeDB();
 
   const numUnread = unreadCounts ? [...unreadCounts.values()].reduce((sum, v) => sum + v, 0) : 0;
-  const nodeCount = Math.max(getNodesLength() - 1, 0);
+  const nodeCount = Math.max((nodeDB?.getNodesLength?.() ?? 0) - 1, 0);
+
+  // Получаем последний выбранный чат для восстановления состояния
+  // ВАЖНО: вызываем до условного возврата, чтобы соблюдать правила хуков
+  const [lastChat] = useLocalStorage<{ type: "direct" | "broadcast"; chatId: number } | null>("meshtastic_last_chat", null);
 
   const navItems: NavItem[] = [
     {
@@ -91,7 +96,12 @@ export const BottomNavigation = () => {
   };
 
   const handleNavClick = (path: string) => {
-    navigate({ to: path });
+    // Если нажимаем на "Сообщения" и есть сохраненный чат, переходим на него
+    if (path === "/messages" && lastChat) {
+      navigate({ to: `/messages/${lastChat.type}/${lastChat.chatId}` });
+    } else {
+      navigate({ to: path });
+    }
   };
 
   return (

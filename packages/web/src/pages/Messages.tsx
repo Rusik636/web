@@ -21,7 +21,7 @@ import { cn } from "@core/utils/cn.ts";
 import { randId } from "@core/utils/randId.ts";
 import { useIsMobile } from "@meshtastic/ui";
 import { Protobuf, Types } from "@meshtastic/core";
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useNavigate, useLocation } from "@tanstack/react-router";
 import { HashIcon, LockIcon, LockOpenIcon, ArrowLeft } from "lucide-react";
 import {
   useCallback,
@@ -32,6 +32,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { getChannelName } from "../components/PageComponents/Channels/Channels.tsx";
+import useLocalStorage from "@core/hooks/useLocalStorage.ts";
 
 type NodeInfoWithUnread = Protobuf.Mesh.NodeInfo & { unreadCount: number };
 
@@ -116,7 +117,7 @@ function ChatList({
 
   // Фильтруем узлы с сообщениями
   const nodesWithMessages = useMemo(() => {
-    const myNode = getMyNode();
+    const myNode = getMyNode?.();
     if (!myNode) return [];
 
     return nodes
@@ -166,7 +167,12 @@ function ChatList({
                 <button
                   key={channel.index}
                   type="button"
-                  onClick={() => onChannelClick(channel.index)}
+                  onClick={() => {
+                    // #region agent log
+                    fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:169',message:'ChatList channel button clicked',data:{channelIndex:channel.index,channelIndexType:typeof channel.index},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+                    // #endregion
+                    onChannelClick(channel.index);
+                  }}
                   className={cn(
                     "w-full flex items-start gap-3 p-3 rounded-xl",
                     "bg-white dark:bg-slate-800",
@@ -234,7 +240,7 @@ function ChatList({
                     <Avatar
                       nodeNum={node.num}
                       size="sm"
-                      showError={hasNodeError(node.num)}
+                      showError={hasNodeError?.(node.num) ?? false}
                       showFavorite={node.isFavorite}
                     />
                   </div>
@@ -279,11 +285,24 @@ function ChatList({
 
 export const MessagesPage = () => {
   const { channels, getUnreadCount, resetUnread, connection, config } = useDevice();
-  const { getNodes, getNode, getMyNode, hasNodeError } = useNodeDB();
+  const nodeDB = useNodeDB();
+  const getNodes = nodeDB?.getNodes;
+  const getNode = nodeDB?.getNode;
+  const getMyNode = nodeDB?.getMyNode;
+  const hasNodeError = nodeDB?.hasNodeError;
 
   const { getMessages, setMessageState } = useMessages();
 
-  const { type, chatId } = useParams({ from: messagesWithParamsRoute.id });
+  // Получаем параметры из URL вручную, чтобы избежать ошибки при отсутствии параметров
+  const location = useLocation();
+  const pathMatch = location.pathname.match(/^\/messages\/(direct|broadcast)\/(\d+)$/);
+  const type = pathMatch?.[1] as "direct" | "broadcast" | undefined;
+  const chatId = pathMatch?.[2] ? Number(pathMatch[2]) : undefined;
+  // #region agent log
+  useEffect(() => {
+    fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:297',message:'Route params parsed from URL',data:{type,chatId,typeType:typeof type,chatIdType:typeof chatId,pathname:location.pathname,hasMatch:!!pathMatch},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'F'})}).catch(()=>{});
+  }, [type, chatId, location.pathname, pathMatch]);
+  // #endregion
 
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -295,41 +314,96 @@ export const MessagesPage = () => {
   const { t } = useTranslation(["messages", "channels", "ui"]);
   const deferredSearch = useDeferredValue(searchTerm);
 
+  // Сохраняем последний выбранный чат для восстановления состояния
+  const [lastChat, setLastChat] = useLocalStorage<{ type: "direct" | "broadcast"; chatId: number } | null>("meshtastic_last_chat", null);
+
   const navigateToChat = useCallback(
     (type: MessageType, id: string) => {
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:302',message:'navigateToChat called',data:{type,id},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+      // #endregion
       const typeParam = type === MessageType.Direct ? "direct" : "broadcast";
-      navigate({ to: `/messages/${typeParam}/${id}` });
+      const targetPath = `/messages/${typeParam}/${id}`;
+      // Сохраняем последний выбранный чат
+      setLastChat({ type: typeParam, chatId: Number(id) });
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:306',message:'navigateToChat navigating',data:{typeParam,targetPath},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+      // #endregion
+      navigate({ to: targetPath });
     },
-    [navigate],
+    [navigate, setLastChat],
   );
 
   const chatType =
     type === "direct" ? MessageType.Direct : MessageType.Broadcast;
-  const numericChatId = Number(chatId);
+  const numericChatId = chatId !== undefined && chatId !== null && chatId !== "" 
+    ? Number(chatId) 
+    : NaN;
+  // #region agent log
+  fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:314',message:'Route params parsed',data:{type,chatId,numericChatId,chatType,isNaN:isNaN(numericChatId)},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+  // #endregion
 
   const allChannels = channels ? Array.from(channels.values()) : [];
   const filteredChannels = allChannels.filter(
     (ch) => ch.role !== Protobuf.Channel.Channel_Role.DISABLED,
   );
 
-  // На мобильных не переходим автоматически в чат, показываем список
+  // Сохраняем текущий чат в localStorage при изменении параметров маршрута
   useEffect(() => {
-    if (!isMobile && !type && !chatId && filteredChannels.length > 0) {
-      const defaultChannel = filteredChannels[0];
-      navigateToChat(
-        MessageType.Broadcast,
-        defaultChannel?.index.toString() ?? "0",
-      );
+    if (type && chatId !== undefined) {
+      const currentChat = { type: type as "direct" | "broadcast", chatId: Number(chatId) };
+      // Обновляем только если изменился чат
+      if (!lastChat || lastChat.type !== currentChat.type || lastChat.chatId !== currentChat.chatId) {
+        setLastChat(currentChat);
+      }
     }
-  }, [type, chatId, filteredChannels, navigateToChat, isMobile]);
+  }, [type, chatId, setLastChat, lastChat]);
+
+  // На мобильных не переходим автоматически в чат, показываем список
+  // На десктопе переходим автоматически в первый канал, если не выбран чат
+  useEffect(() => {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:355',message:'useEffect auto-navigate check',data:{isMobile,type,chatId,filteredChannelsLength:filteredChannels.length,hasLastChat:!!lastChat,willNavigate:!isMobile && (type === undefined || chatId === undefined) && filteredChannels.length > 0},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'F'})}).catch(()=>{});
+    // #endregion
+    // Если нет параметров маршрута, пытаемся восстановить последний чат или перейти в первый канал
+    if (type === undefined || chatId === undefined) {
+      // Если есть сохраненный последний чат, восстанавливаем его
+      if (lastChat) {
+        // #region agent log
+        fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:363',message:'useEffect restoring last chat',data:{lastChat},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'F'})}).catch(()=>{});
+        // #endregion
+        const messageType = lastChat.type === "direct" ? MessageType.Direct : MessageType.Broadcast;
+        navigateToChat(messageType, lastChat.chatId.toString());
+        return;
+      }
+      // На десктопе автоматически переходим в первый канал, если нет сохраненного чата
+      if (!isMobile && filteredChannels.length > 0) {
+        const defaultChannel = filteredChannels[0];
+        // #region agent log
+        fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:373',message:'useEffect auto-navigating to default channel',data:{defaultChannelIndex:defaultChannel?.index},timestamp:Date.now(),sessionId:'debug-session',runId:'run2',hypothesisId:'F'})}).catch(()=>{});
+        // #endregion
+        navigateToChat(
+          MessageType.Broadcast,
+          defaultChannel?.index.toString() ?? "0",
+        );
+      }
+    }
+  }, [type, chatId, filteredChannels, navigateToChat, isMobile, lastChat]);
 
   const currentChannel = channels?.get(numericChatId);
-  const otherNode = getNode(numericChatId);
+  const otherNode = getNode && !isNaN(numericChatId) ? getNode(numericChatId) : undefined;
+  // #region agent log
+  fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:333',message:'Channel and node lookup',data:{numericChatId,hasChannels:!!channels,currentChannel:!!currentChannel,otherNode:!!otherNode,channelsSize:channels?.size},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'C'})}).catch(()=>{});
+  // #endregion
 
   const isDirect = chatType === MessageType.Direct;
   const isBroadcast = chatType === MessageType.Broadcast;
 
   const filteredNodes = useCallback((): NodeInfoWithUnread[] => {
+    if (!getNodes) {
+      return [];
+    }
+    
     const lowerCaseSearchTerm = deferredSearch.toLowerCase();
 
     return getNodes((node: Protobuf.Mesh.NodeInfo) => {
@@ -378,7 +452,7 @@ export const MessagesPage = () => {
               newState: MessageState.Ack,
             });
           } else {
-            const myNode = getMyNode();
+            const myNode = getMyNode?.();
             if (myNode) {
             setMessageState({
               type: MessageType.Direct,
@@ -403,11 +477,11 @@ export const MessagesPage = () => {
             newState: MessageState.Failed,
           });
         } else {
-          const myNode = getMyNode();
+          const myNode = getMyNode?.();
           if (myNode) {
           setMessageState({
             type: MessageType.Direct,
-              nodeA: myNode.num,
+            nodeA: myNode.num,
             nodeB: numericChatId,
             messageId: failedId,
             newState: MessageState.Failed,
@@ -420,20 +494,48 @@ export const MessagesPage = () => {
   );
 
   const renderChatContent = () => {
+    // #region agent log
+    fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:435',message:'renderChatContent entry',data:{numericChatId,isNaN:isNaN(numericChatId),chatType,getMessagesType:typeof getMessages,isGetMessagesFunction:typeof getMessages === 'function'},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+    // #endregion
+    if (isNaN(numericChatId)) {
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:438',message:'renderChatContent NaN check',data:{numericChatId},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'A'})}).catch(()=>{});
+      // #endregion
+      return <SelectMessageChat />;
+    }
+    
+    // Проверяем, что getMessages является функцией
+    if (typeof getMessages !== 'function') {
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:443',message:'renderChatContent getMessages not a function',data:{getMessagesType:typeof getMessages},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+      // #endregion
+      return <SelectMessageChat />;
+    }
+    
     try {
     switch (chatType) {
       case MessageType.Broadcast:
+        // #region agent log
+        fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:451',message:'renderChatContent Broadcast branch',data:{numericChatId},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+        // #endregion
+        const broadcastMessages = getMessages({
+          type: MessageType.Broadcast,
+          channelId: numericChatId,
+        });
+        // #region agent log
+        fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:457',message:'renderChatContent Broadcast messages retrieved',data:{numericChatId,messagesCount:broadcastMessages.length},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+        // #endregion
         return (
           <ChannelChat
-            messages={getMessages({
-              type: MessageType.Broadcast,
-              channelId: numericChatId,
-            }).reverse()}
+            messages={broadcastMessages.reverse()}
           />
         );
         case MessageType.Direct: {
-          const myNode = getMyNode();
+          const myNode = getMyNode?.();
           if (!myNode) {
+            // #region agent log
+            fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:470',message:'renderChatContent Direct no myNode',data:{numericChatId},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+            // #endregion
             return <SelectMessageChat />;
           }
         return (
@@ -451,6 +553,9 @@ export const MessagesPage = () => {
       }
     } catch (error) {
       // Если MessageStore еще не создан, показываем пустой чат
+      // #region agent log
+      fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:495',message:'renderChatContent error caught',data:{error:String(error),numericChatId,chatType},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'D'})}).catch(()=>{});
+      // #endregion
       console.warn("MessageStore not ready yet:", error);
         return <SelectMessageChat />;
     }
@@ -540,8 +645,8 @@ export const MessagesPage = () => {
           >
             <Avatar
               nodeNum={node.num}
-              className={cn(hasNodeError(node.num) && "text-red-500")}
-              showError={hasNodeError(node.num)}
+              className={cn(hasNodeError?.(node.num) && "text-red-500")}
+              showError={hasNodeError?.(node.num) ?? false}
               showFavorite={node.isFavorite}
               size="sm"
             />
@@ -552,8 +657,13 @@ export const MessagesPage = () => {
   );
 
   // Определяем, показываем ли список чатов или переписку
-  const showChatList = isMobile && (!type || !chatId || (!isBroadcast && !isDirect));
-  const showChat = !showChatList && (isBroadcast || isDirect);
+  // Важно: chatId может быть 0, поэтому проверяем на undefined/null, а не truthy
+  const hasValidChat = type && (chatId !== undefined && chatId !== null && chatId !== "") && !isNaN(numericChatId) && (isBroadcast || isDirect);
+  const showChatList = isMobile && !hasValidChat;
+  const showChat = !showChatList && hasValidChat;
+  // #region agent log
+  fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:610',message:'Chat display logic',data:{hasValidChat,showChatList,showChat,isMobile,type,chatId,chatIdType:typeof chatId,isNaN:isNaN(numericChatId),isBroadcast,isDirect},timestamp:Date.now(),sessionId:'debug-session',runId:'post-fix',hypothesisId:'E'})}).catch(()=>{});
+  // #endregion
 
   return (
     <>
@@ -631,6 +741,9 @@ export const MessagesPage = () => {
             channels={filteredChannels}
             nodes={filteredNodes()}
             onChannelClick={(index) => {
+              // #region agent log
+              fetch('http://127.0.0.1:7243/ingest/f358fba0-7947-4ba5-9597-3cda2698144c',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({location:'Messages.tsx:683',message:'ChatList onChannelClick',data:{index,indexType:typeof index,indexString:index.toString()},timestamp:Date.now(),sessionId:'debug-session',runId:'run1',hypothesisId:'B'})}).catch(()=>{});
+              // #endregion
               navigateToChat(MessageType.Broadcast, index.toString());
               resetUnread(index);
             }}
@@ -648,9 +761,9 @@ export const MessagesPage = () => {
                   ns: "channels",
                 }))
             }
-            hasNodeError={hasNodeError}
+            hasNodeError={hasNodeError || (() => false)}
             getMessages={getMessages}
-            getMyNode={getMyNode}
+            getMyNode={getMyNode || (() => undefined)}
             config={config}
             t={t}
           />
@@ -759,8 +872,8 @@ export const MessagesPage = () => {
                 >
                   <Avatar
                     nodeNum={node.num}
-                    className={cn(hasNodeError(node.num) && "text-red-500")}
-                    showError={hasNodeError(node.num)}
+                    className={cn(hasNodeError?.(node.num) && "text-red-500")}
+                    showError={hasNodeError?.(node.num) ?? false}
                     showFavorite={node.isFavorite}
                     size="sm"
                   />

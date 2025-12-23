@@ -73,9 +73,9 @@ const CollapseToggleButton = () => {
 
 export const Sidebar = ({ children }: SidebarProps) => {
   const { hardware, metadata, unreadCounts, setDialogOpen } = useDevice();
-  const { getNode, getNodesLength } = useNodeDB();
+  const nodeDB = useNodeDB();
   const { setCommandPaletteOpen } = useAppStore();
-  const myNode = getNode(hardware.myNodeNum);
+  const myNode = nodeDB?.getNode?.(hardware.myNodeNum);
   const { isCollapsed } = useSidebar();
   const isMobile = useIsMobile();
   const { t } = useTranslation("ui");
@@ -97,12 +97,12 @@ export const Sidebar = ({ children }: SidebarProps) => {
   const numUnread = [...unreadCounts.values()].reduce((sum, v) => sum + v, 0);
 
   const [displayedNodeCount, setDisplayedNodeCount] = useState(() =>
-    Math.max(getNodesLength() - 1, 0),
+    Math.max((nodeDB?.getNodesLength?.() ?? 0) - 1, 0),
   );
 
   const [_, startNodeCountTransition] = useTransition();
 
-  const currentNodeCountValue = Math.max(getNodesLength() - 1, 0);
+  const currentNodeCountValue = Math.max((nodeDB?.getNodesLength?.() ?? 0) - 1, 0);
 
   useEffect(() => {
     if (currentNodeCountValue !== displayedNodeCount) {

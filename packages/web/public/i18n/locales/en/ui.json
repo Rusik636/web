@@ -10,7 +10,8 @@
     "moduleConfig": "Module Config",
     "manageConnections": "Manage Connections",
     "nodes": "Nodes",
-    "connections": "Connections"
+    "connections": "Connections",
+    "back": "Back"
   },
   "app": {
     "title": "Meshtastic",

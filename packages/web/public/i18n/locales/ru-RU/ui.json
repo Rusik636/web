@@ -10,7 +10,8 @@
     "moduleConfig": "Настройки модулей",
     "manageConnections": "Управление подключениями",
     "nodes": "Узлы",
-    "connections": "Соединения"
+    "connections": "Соединения",
+    "back": "Назад"
   },
   "app": {
     "title": "Meshtastic",
