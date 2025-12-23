@@ -80,7 +80,11 @@ export const BaseMap = ({
           longitude: 0,
         }
       }
-      style={{ filter: darkMode ? "brightness(0.9)" : undefined }}
+      style={{ 
+        filter: darkMode ? "brightness(0.9)" : undefined,
+        height: "100%",
+        width: "100%"
+      }}
       locale={locale}
       interactiveLayerIds={interactiveLayerIds}
       onMouseMove={onMouseMove}

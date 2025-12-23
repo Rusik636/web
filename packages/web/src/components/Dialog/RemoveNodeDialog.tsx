@@ -14,13 +14,18 @@ export const RemoveNodeDialog = ({
 }: RemoveNodeDialogProps) => {
   const { t } = useTranslation("dialog");
   const { connection } = useDevice();
-  const { getNode, removeNode } = useNodeDB();
+  const nodeDB = useNodeDB();
   const { nodeNumToBeRemoved } = useAppStore();
 
   const handleConfirm = () => {
+    if (!nodeDB) {
+      return;
+    }
     connection?.removeNodeByNum(nodeNumToBeRemoved);
-    removeNode(nodeNumToBeRemoved);
+    nodeDB.removeNode(nodeNumToBeRemoved);
   };
+
+  const node = nodeDB?.getNode?.(nodeNumToBeRemoved);
 
   return (
     <DialogWrapper
@@ -34,7 +39,7 @@ export const RemoveNodeDialog = ({
       onConfirm={handleConfirm}
     >
       <div className="gap-4">
-        <Label>{getNode(nodeNumToBeRemoved)?.user?.longName}</Label>
+        <Label>{node?.user?.longName ?? t("unknown.longName")}</Label>
       </div>
     </DialogWrapper>
   );

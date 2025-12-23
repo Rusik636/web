@@ -77,7 +77,9 @@ export const CommandPalette = () => {
   const { t } = useTranslation("commandPalette");
   const navigate = useNavigate({ from: "/" });
 
-  const groups: Group[] = [
+        const devices = getDevices();
+
+        const groups: Group[] = [
     {
       id: "gotoGroup",
       label: t("goto.label"),
@@ -122,15 +124,27 @@ export const CommandPalette = () => {
         {
           label: t("manage.command.switchNode"),
           icon: ArrowLeftRightIcon,
-          subItems: getDevices().map((device) => ({
-            label:
-              getNode(device.hardware.myNodeNum)?.user?.longName ??
-              t("unknown.shortName"),
-            icon: <Avatar nodeNum={device.hardware.myNodeNum} />,
-            action() {
-              setSelectedDevice(device.id);
-            },
-          })),
+          subItems: devices
+            .filter((device) => {
+              const hasHardware = !!device.hardware;
+              const myNodeNum = device.hardware?.myNodeNum;
+              const hasMyNodeNum = myNodeNum !== undefined && myNodeNum !== null;
+              return hasHardware && hasMyNodeNum;
+            })
+            .map((device) => {
+              const myNodeNum = device.hardware?.myNodeNum;
+              const node = getNode(myNodeNum);
+              return {
+                label:
+                  node?.user?.longName ??
+                  t("unknown.shortName"),
+                icon: <Avatar nodeNum={myNodeNum} />,
+                action() {
+                  setSelectedDevice(device.id);
+                },
+              };
+            })
+            .filter((item): item is NonNullable<typeof item> => item !== null),
         },
         {
           label: t("manage.command.connectNewNode"),

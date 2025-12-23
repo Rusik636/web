@@ -37,6 +37,8 @@ export const SidebarButton = ({
       size="sm"
       className={cn(
         "flex w-full items-center text-wrap",
+        "touch-manipulation",
+        "active:scale-[0.98]",
         isButtonCollapsed
           ? "justify-center gap-0 px-2 h-9"
           : "justify-start gap-2 min-h-9",

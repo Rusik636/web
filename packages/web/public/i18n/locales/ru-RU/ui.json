@@ -9,7 +9,8 @@
     "deviceConfig": "Настройки устройства",
     "moduleConfig": "Настройки модулей",
     "manageConnections": "Управление подключениями",
-    "nodes": "Узлы"
+    "nodes": "Узлы",
+    "connections": "Соединения"
   },
   "app": {
     "title": "Meshtastic",

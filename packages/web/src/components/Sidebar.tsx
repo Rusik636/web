@@ -13,12 +13,14 @@ import {
   useSidebar,
 } from "@core/stores";
 import { cn } from "@core/utils/cn.ts";
+import { useIsMobile } from "@meshtastic/ui";
 import { useLocation, useNavigate } from "@tanstack/react-router";
 import {
   CircleChevronLeft,
   type LucideIcon,
   MapIcon,
   MessageSquareIcon,
+  PlugIcon,
   SettingsIcon,
   UsersIcon,
 } from "lucide-react";
@@ -75,6 +77,7 @@ export const Sidebar = ({ children }: SidebarProps) => {
   const { setCommandPaletteOpen } = useAppStore();
   const myNode = getNode(hardware.myNodeNum);
   const { isCollapsed } = useSidebar();
+  const isMobile = useIsMobile();
   const { t } = useTranslation("ui");
   const navigate = useNavigate({ from: "/" });
 
@@ -86,9 +89,8 @@ export const Sidebar = ({ children }: SidebarProps) => {
     // biome-ignore lint/correctness/useHookAtTopLevel: not a hook
     useFirstSavedConnection();
 
-  const pathname = useLocation({
-    select: (location) => location.pathname.replace(/^\//, ""),
-  });
+  const location = useLocation();
+  const pathname = location?.pathname?.replace(/^\//, "") ?? "";
 
   const myMetadata = metadata.get(0);
 
@@ -128,13 +130,24 @@ export const Sidebar = ({ children }: SidebarProps) => {
       icon: UsersIcon,
       page: "nodes",
     },
+    {
+      name: t("navigation.connections"),
+      icon: PlugIcon,
+      page: "connections",
+    },
   ];
+
+  // На мобильных сайдбар скрыт, используется BottomNavigation
+  if (isMobile) {
+    return null;
+  }
 
   return (
     <div
       className={cn(
         "relative border-slate-300 dark:border-slate-700",
         "transition-all duration-300 ease-in-out flex-shrink-0",
+        "gpu-accelerated smooth-transition",
         isCollapsed ? "w-24" : "w-52 lg:w-64",
       )}
     >
@@ -174,12 +187,13 @@ export const Sidebar = ({ children }: SidebarProps) => {
               label={link.name}
               Icon={link.icon}
               onClick={() => {
-                if (myNode !== undefined) {
+                // Разрешаем навигацию на connections даже без подключенного устройства
+                if (myNode !== undefined || link.page === "connections") {
                   navigate({ to: `/${link.page}` });
                 }
               }}
-              active={link.page === pathname}
-              disabled={myNode === undefined}
+              active={link.page === pathname || (link.page === "connections" && (pathname === "" || pathname === "connections"))}
+              disabled={myNode === undefined && link.page !== "connections"}
             />
           );
         })}

@@ -199,6 +199,9 @@ importers:
       '@meshtastic/transport-web-serial':
         specifier: workspace:*
         version: link:../transport-web-serial
+      '@meshtastic/ui':
+        specifier: workspace:*
+        version: link:../ui
       '@noble/curves':
         specifier: ^1.9.2
         version: 1.9.6

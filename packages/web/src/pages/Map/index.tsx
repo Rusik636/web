@@ -239,7 +239,7 @@ const MapPage = () => {
   );
 
   return (
-    <PageLayout label="Map" noPadding actions={[]} leftBar={<Sidebar />}>
+    <PageLayout label="Map" noPadding actions={[]} leftBar={<Sidebar />} contentClassName="h-full min-h-0 w-full">
       <BaseMap
         onLoad={getMapBounds}
         onMouseMove={onMouseMove}

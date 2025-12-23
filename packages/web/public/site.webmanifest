@@ -5,9 +5,14 @@
 	"description": "Meshtastic Web App",
 	"icons": [
 		{
-			"src": "/logo.svg",
+			"src": "/icon.svg",
 			"sizes": "any",
 			"type": "image/svg+xml"
+		},
+		{
+			"src": "/apple-touch-icon.png",
+			"sizes": "180x180",
+			"type": "image/png"
 		}
 	],
 	"theme_color": "#67ea94",

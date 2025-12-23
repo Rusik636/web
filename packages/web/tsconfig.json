@@ -19,7 +19,9 @@
       "@pages/*": ["./src/pages/*"],
       "@components/*": ["./src/components/*"],
       "@core/*": ["./src/core/*"],
-      "@layouts/*": ["./src/layouts/*"]
+      "@layouts/*": ["./src/layouts/*"],
+      "@meshtastic/ui": ["../ui/src/index.ts"],
+      "@meshtastic/ui/*": ["../ui/src/*"]
     }
   },
   "include": ["src", ".d.ts"],

@@ -16,6 +16,8 @@ import { PageLayout } from "@components/PageLayout.tsx";
 import { Sidebar } from "@components/Sidebar.tsx";
 import { Avatar } from "@components/UI/Avatar.tsx";
 import { Input } from "@components/UI/Input.tsx";
+import { useIsMobile } from "@meshtastic/ui";
+import { cn } from "@core/utils/cn.ts";
 import useLang from "@core/hooks/useLang.ts";
 import { useAppStore, useDevice, useNodeDB } from "@core/stores";
 import { Protobuf, type Types } from "@meshtastic/core";
@@ -42,6 +44,7 @@ const NodesPage = (): JSX.Element => {
   const { t } = useTranslation("nodes");
   const { current } = useLang();
   const { hardware, connection, setDialogOpen } = useDevice();
+  const isMobile = useIsMobile();
 
   const { setNodeNumDetails } = useAppStore();
   const { nodeFilter, defaultFilterValues, isFilterDirty } = useFilterNode();
@@ -247,9 +250,9 @@ const NodesPage = (): JSX.Element => {
   });
 
   return (
-    <PageLayout label="" leftBar={<Sidebar />}>
-      <div className="pl-2 pt-2 flex flex-row">
-        <div className="flex-1 mr-2">
+    <PageLayout label="" leftBar={<Sidebar />} contentClassName="flex flex-col min-h-0 w-full">
+      <div className={cn("pt-2 flex flex-row shrink-0", isMobile ? "px-4 w-full" : "pl-2 w-full")} style={isMobile ? { width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, paddingLeft: "1rem", paddingRight: "1rem", boxSizing: "border-box" } : undefined}>
+        <div className="flex-1 mr-2 min-w-0">
           <Input
             placeholder={t("search.nodes")}
             value={filterState.nodeName}
@@ -263,7 +266,7 @@ const NodesPage = (): JSX.Element => {
             }
           />
         </div>
-        <div className="flex justify-end">
+        <div className="flex justify-end shrink-0">
           <FilterControl
             filterState={filterState}
             defaultFilterValues={defaultFilterValues}
@@ -281,7 +284,7 @@ const NodesPage = (): JSX.Element => {
           />
         </div>
       </div>
-      <div className="overflow-y-auto">
+      <div className={cn("flex-1 min-h-0 overflow-y-auto", isMobile ? "px-4 w-full" : "w-full")} style={isMobile ? { width: "100%", maxWidth: "100%", minWidth: 0, margin: 0, paddingLeft: "1rem", paddingRight: "1rem", boxSizing: "border-box" } : undefined}>
         <Table headings={tableHeadings} rows={tableRows} />
         <TracerouteResponseDialog
           traceroute={selectedTraceroute}

@@ -1,7 +1,9 @@
 import { ErrorPage } from "@components/UI/ErrorPage.tsx";
 import Footer from "@components/UI/Footer.tsx";
 import { Spinner } from "@components/UI/Spinner.tsx";
+import { MobileHeader } from "@components/UI/MobileHeader.tsx";
 import { cn } from "@core/utils/cn.ts";
+import { useIsMobile } from "@meshtastic/ui";
 import type { LucideIcon } from "lucide-react";
 import type React from "react";
 import { ErrorBoundary } from "react-error-boundary";
@@ -43,14 +45,23 @@ export const PageLayout = ({
   topBarClassName,
   contentClassName,
 }: PageLayoutProps) => {
+  const isMobile = useIsMobile();
+
   return (
-    <ErrorBoundary FallbackComponent={ErrorPage}>
-      <div className="flex flex-1 bg-background text-foreground overflow-hidden">
-        {/* Left Sidebar */}
-        {leftBar && (
+    <div style={isMobile ? { width: "100%", maxWidth: "100vw", minWidth: 0, margin: 0, padding: 0, boxSizing: "border-box", display: "flex", flexDirection: "column", position: "relative", left: 0, right: 0 } : { width: "100%", boxSizing: "border-box" }}>
+      <ErrorBoundary FallbackComponent={ErrorPage}>
+        {/* Mobile Header - только на мобильных */}
+        {isMobile && <MobileHeader />}
+
+        <div className={cn(
+          "flex flex-1 bg-background text-foreground min-h-0",
+          isMobile ? "flex-col w-full" : "overflow-hidden w-full"
+        )} style={isMobile ? { width: "100%", maxWidth: "100vw", minWidth: 0, margin: 0, padding: 0, position: "relative", left: 0, right: 0, boxSizing: "border-box", transform: "none", display: "flex", flexDirection: "column" } : { width: "100%", boxSizing: "border-box" }}>
+        {/* Left Sidebar - только для десктопа */}
+        {!isMobile && leftBar && (
           <aside
             className={cn(
-              "px-2 pr-0 shrink-0 border-r-[0.5px] border-slate-300 dark:border-slate-700 ",
+              "px-2 pr-0 shrink-0 border-r border-slate-200 dark:border-slate-800",
               leftBarClassName,
             )}
           >
@@ -58,75 +69,147 @@ export const PageLayout = ({
           </aside>
         )}
 
-        <div className="flex flex-1 flex-col min-w-0">
-          {/* Header */}
-          <header
-            className={cn(
-              "flex h-14 shrink-0 mt-2 p-2 items-center border-b border-slate-300 dark:border-slate-700",
-              topBarClassName,
-            )}
-          >
-            {/* Header Content */}
-            <div className="flex flex-1 items-center justify-between min-w-0">
-              <span className="text-lg font-medium text-foreground truncate px-2">
-                {label}
-              </span>
-              <div className="flex items-center space-x-1 md:space-x-2 shrink-0 pr-6">
-                {actions?.map((action) => {
-                  return (
-                    <button
-                      key={action.key}
-                      type="button"
-                      disabled={action.disabled || action.isLoading}
-                      className={cn(
-                        "flex items-center space-x-2 py-2 px-3 rounded-md",
-                        "text-foreground transition-colors duration-200",
-                        "disabled:opacity-50 disabled:cursor-not-allowed",
-                        action.className,
-                      )}
-                      onClick={action.onClick}
-                      aria-label={action.ariaLabel || `Action ${action.key}`}
-                      aria-disabled={action.disabled}
-                      aria-busy={action.isLoading}
-                    >
-                      {action.icon &&
-                        (action.isLoading ? (
-                          <Spinner size="md" />
-                        ) : (
-                          <action.icon
-                            className={cn("h-5 w-5", action.iconClasses)}
-                          />
-                        ))}
-                      {action.label && (
-                        <span className="text-sm px-1 pt-0.5">
-                          {action.label}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
+        <div className="flex flex-1 flex-col min-w-0 min-h-0" style={isMobile ? { width: "100%", maxWidth: "100vw", flex: "1 1 100%", minWidth: 0, margin: 0, padding: 0, position: "relative", left: 0, right: 0, boxSizing: "border-box", transform: "none" } : { width: "100%", boxSizing: "border-box" }}>
+          {/* Desktop Header */}
+          {!isMobile && (
+            <header
+              className={cn(
+                "flex h-14 shrink-0 items-center border-b border-slate-200 dark:border-slate-800 bg-background-primary",
+                "px-4",
+                topBarClassName,
+              )}
+            >
+              <div className="flex flex-1 items-center justify-between min-w-0">
+                <h1 className="text-lg font-semibold text-foreground truncate">
+                  {label}
+                </h1>
+                {actions && actions.length > 0 && (
+                  <div className="flex items-center gap-2 shrink-0 ml-4">
+                    {actions.map((action) => (
+                      <button
+                        key={action.key}
+                        type="button"
+                        disabled={action.disabled || action.isLoading}
+                        className={cn(
+                          "flex items-center gap-2 px-3 py-1.5 rounded-md",
+                          "text-sm font-medium text-foreground",
+                          "transition-colors duration-150",
+                          "hover:bg-slate-100 dark:hover:bg-slate-800",
+                          "disabled:opacity-50 disabled:cursor-not-allowed",
+                          action.className,
+                        )}
+                        onClick={action.onClick}
+                        aria-label={action.ariaLabel || action.label || `Action ${action.key}`}
+                        aria-disabled={action.disabled}
+                        aria-busy={action.isLoading}
+                      >
+                        {action.icon &&
+                          (action.isLoading ? (
+                            <Spinner size="sm" />
+                          ) : (
+                            <action.icon
+                              className={cn("h-4 w-4", action.iconClasses)}
+                            />
+                          ))}
+                        {action.label && <span>{action.label}</span>}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          </header>
+            </header>
+          )}
 
+          {/* Mobile Page Title Bar */}
+          {isMobile && (
+            <div className="flex h-12 items-center gap-2 border-b border-slate-200 dark:border-slate-800 bg-background-primary px-4 shrink-0">
+              {actions && actions.length > 0 && actions[0]?.key === "back" && (() => {
+                const backAction = actions[0];
+                const BackIcon = backAction.icon;
+                return (
+                  <button
+                    type="button"
+                    onClick={backAction.onClick}
+                    className={cn(
+                      "flex h-9 w-9 items-center justify-center rounded-md shrink-0",
+                      "text-foreground transition-colors",
+                      "hover:bg-slate-100 dark:hover:bg-slate-800",
+                      "active:bg-slate-200 dark:active:bg-slate-700",
+                      "touch-manipulation"
+                    )}
+                    aria-label={backAction.ariaLabel || "Назад"}
+                  >
+                    {BackIcon && (
+                      <BackIcon className="h-5 w-5" />
+                    )}
+                  </button>
+                );
+              })()}
+              <h2 className="text-base font-semibold text-foreground truncate flex-1">
+                {label}
+              </h2>
+              {actions && actions.length > 0 && (
+                <div className="flex items-center gap-1 shrink-0">
+                  {actions
+                    .filter((action) => action.key !== "back")
+                    .map((action) => {
+                      const ActionIcon = action.icon;
+                      return (
+                        <button
+                          key={action.key}
+                          type="button"
+                          disabled={action.disabled || action.isLoading}
+                          className={cn(
+                            "flex h-9 w-9 items-center justify-center rounded-md",
+                            "text-foreground transition-colors",
+                            "hover:bg-slate-100 dark:hover:bg-slate-800",
+                            "active:bg-slate-200 dark:active:bg-slate-700",
+                            "disabled:opacity-50 disabled:cursor-not-allowed",
+                            "touch-manipulation",
+                            action.className,
+                          )}
+                          onClick={action.onClick}
+                          aria-label={action.ariaLabel || action.label || `Action ${action.key}`}
+                        >
+                          {ActionIcon &&
+                            (action.isLoading ? (
+                              <Spinner size="sm" />
+                            ) : (
+                              <ActionIcon
+                                className={cn("h-5 w-5", action.iconClasses)}
+                              />
+                            ))}
+                        </button>
+                      );
+                    })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Main Content */}
           <main
             className={cn(
-              "flex-1 flex flex-col",
-              "overflow-hidden",
-              !noPadding && "px-2",
+              "flex-1 flex flex-col min-h-0",
+              isMobile ? "pb-20 safe-area-inset-bottom w-full" : "overflow-hidden w-full",
+              !noPadding && (isMobile ? "px-0" : "p-4"),
               contentClassName,
             )}
+            style={isMobile ? { width: "100%", maxWidth: "100vw", minWidth: 0, margin: 0, paddingLeft: 0, paddingRight: 0, position: "relative", left: 0, right: 0, boxSizing: "border-box", transform: "none" } : { width: "100%", boxSizing: "border-box" }}
           >
             {children}
           </main>
-          <Footer />
+
+          {/* Desktop Footer */}
+          {!isMobile && <Footer />}
         </div>
 
-        {/* Right Sidebar */}
-        {rightBar && (
+        {/* Right Sidebar - только для десктопа */}
+        {!isMobile && rightBar && (
           <aside
             className={cn(
-              "w-56 lg:w-[270px] text-balance shrink-0 border-l border-slate-300 dark:border-slate-700 px-2 overflow-hidden",
+              "w-64 shrink-0 border-l border-slate-200 dark:border-slate-800 bg-background-primary",
+              "overflow-hidden flex flex-col",
               rightBarClassName,
             )}
           >
@@ -134,6 +217,7 @@ export const PageLayout = ({
           </aside>
         )}
       </div>
-    </ErrorBoundary>
+      </ErrorBoundary>
+    </div>
   );
 };

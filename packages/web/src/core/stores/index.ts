@@ -1,3 +1,4 @@
+import { useEffect, startTransition, useState } from "react";
 import { useDeviceContext } from "@core/hooks/useDeviceContext.ts";
 import { type Device, useDeviceStore } from "@core/stores/deviceStore/index.ts";
 import {
@@ -70,8 +71,38 @@ export const useDevice = (): Device => {
 export const useMessages = (): MessageStore => {
   const { deviceId } = useDeviceContext();
 
-  const device = useMessageStore(
-    (s) => s.getMessageStore(deviceId) ?? s.addMessageStore(deviceId),
-  );
-  return device;
+  // Сначала проверяем, существует ли store, без создания нового
+  const existingStore = useMessageStore((s) => s.getMessageStore(deviceId));
+  
+  // Получаем функцию addMessageStore отдельно
+  const addMessageStore = useMessageStore((s) => s.addMessageStore);
+  
+  // Используем useState для хранения store, инициализируем существующим store
+  // Если store не существует, создаем его в инициализаторе useState (это безопасно, так как происходит только один раз)
+  const [store, setStore] = useState<MessageStore | null>(() => {
+    if (existingStore) {
+      return existingStore;
+    }
+    if (deviceId !== undefined) {
+      // Создаем store только один раз при инициализации компонента
+      return addMessageStore(deviceId);
+    }
+    return null;
+  });
+  
+  // Используем useEffect для синхронизации с существующим store
+  useEffect(() => {
+    if (existingStore && store !== existingStore) {
+      setStore(existingStore);
+    } else if (!existingStore && deviceId !== undefined && !store) {
+      // Если store был удален, создаем его снова асинхронно
+      startTransition(() => {
+        const newStore = addMessageStore(deviceId);
+        setStore(newStore);
+      });
+    }
+  }, [existingStore, deviceId, addMessageStore, store]);
+  
+  // Возвращаем существующий store, если он есть, иначе возвращаем store из state
+  return existingStore ?? store ?? (null as unknown as MessageStore);
 };

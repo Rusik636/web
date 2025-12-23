@@ -1,7 +1,9 @@
-export { ThemeProvider, useTheme } from "@/components/theme-provider";
-export * from "@/components/ui/badge.tsx";
-export * from "@/components/ui/sidebar";
+export { ThemeProvider, useTheme } from "./components/theme-provider";
+export * from "./components/ui/badge.tsx";
+export * from "./components/ui/sidebar";
+export * from "./components/ui/sheet";
 export { AppSidebar } from "./lib/components/index.ts";
+export { useIsMobile } from "./hooks/use-mobile";
 
 // Types
 export type {

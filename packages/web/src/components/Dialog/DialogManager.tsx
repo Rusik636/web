@@ -17,10 +17,16 @@ import { useDevice } from "@core/stores";
 
 export const DialogManager = () => {
   const { channels, config, dialog, setDialogOpen } = useDevice();
+  
+  // Если dialog не инициализирован, не рендерим диалоги
+  if (!dialog) {
+    return null;
+  }
+  
   return (
     <>
       <QRDialog
-        open={dialog.QR}
+        open={dialog.QR ?? false}
         onOpenChange={(open) => {
           setDialogOpen("QR", open);
         }}
@@ -28,86 +34,86 @@ export const DialogManager = () => {
         loraConfig={config.lora}
       />
       <ImportDialog
-        open={dialog.import}
+        open={dialog.import ?? false}
         onOpenChange={(open) => {
           setDialogOpen("import", open);
         }}
         loraConfig={config.lora}
       />
       <ShutdownDialog
-        open={dialog.shutdown}
+        open={dialog.shutdown ?? false}
         onOpenChange={() => {
           setDialogOpen("shutdown", false);
         }}
       />
       <RebootDialog
-        open={dialog.reboot}
+        open={dialog.reboot ?? false}
         onOpenChange={() => {
           setDialogOpen("reboot", false);
         }}
       />
       <RemoveNodeDialog
-        open={dialog.nodeRemoval}
+        open={dialog.nodeRemoval ?? false}
         onOpenChange={(open) => {
           setDialogOpen("nodeRemoval", open);
         }}
       />
       <PkiBackupDialog
-        open={dialog.pkiBackup}
+        open={dialog.pkiBackup ?? false}
         onOpenChange={(open) => {
           setDialogOpen("pkiBackup", open);
         }}
       />
       <NodeDetailsDialog
-        open={dialog.nodeDetails}
+        open={dialog.nodeDetails ?? false}
         onOpenChange={(open) => {
           setDialogOpen("nodeDetails", open);
         }}
       />
       <UnsafeRolesDialog
-        open={dialog.unsafeRoles}
+        open={dialog.unsafeRoles ?? false}
         onOpenChange={(open) => {
           setDialogOpen("unsafeRoles", open);
         }}
       />
       <RefreshKeysDialog
-        open={dialog.refreshKeys}
+        open={dialog.refreshKeys ?? false}
         onOpenChange={(open) => {
           setDialogOpen("refreshKeys", open);
         }}
       />
       <DeleteMessagesDialog
-        open={dialog.deleteMessages}
+        open={dialog.deleteMessages ?? false}
         onOpenChange={(open) => {
           setDialogOpen("deleteMessages", open);
         }}
       />
       <ClientNotificationDialog
-        open={dialog.clientNotification}
+        open={dialog.clientNotification ?? false}
         onOpenChange={(open) => {
           setDialogOpen("clientNotification", open);
         }}
       />
       <ResetNodeDbDialog
-        open={dialog.resetNodeDb}
+        open={dialog.resetNodeDb ?? false}
         onOpenChange={(open) => {
           setDialogOpen("resetNodeDb", open);
         }}
       />
       <ClearAllStoresDialog
-        open={dialog.clearAllStores}
+        open={dialog.clearAllStores ?? false}
         onOpenChange={(open) => {
           setDialogOpen("clearAllStores", open);
         }}
       />
       <FactoryResetDeviceDialog
-        open={dialog.factoryResetDevice}
+        open={dialog.factoryResetDevice ?? false}
         onOpenChange={(open) => {
           setDialogOpen("factoryResetDevice", open);
         }}
       />
       <FactoryResetConfigDialog
-        open={dialog.factoryResetConfig}
+        open={dialog.factoryResetConfig ?? false}
         onOpenChange={(open) => {
           setDialogOpen("factoryResetConfig", open);
         }}

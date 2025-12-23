@@ -35,10 +35,13 @@ import {
   DropdownMenuTrigger,
 } from "@components/UI/DropdownMenu.tsx";
 import { Separator } from "@components/UI/Separator.tsx";
+import { PageLayout } from "@components/PageLayout.tsx";
+import { Sidebar } from "@components/Sidebar.tsx";
 import { useToast } from "@core/hooks/useToast.ts";
 import { useNavigate } from "@tanstack/react-router";
+import { useIsMobile } from "@meshtastic/ui";
+import { cn } from "@core/utils/cn.ts";
 import {
-  ArrowLeft,
   LinkIcon,
   MoreHorizontal,
   RotateCw,
@@ -66,6 +69,7 @@ export const Connections = () => {
   const [addOpen, setAddOpen] = useState(false);
   const isURLHTTPS = useMemo(() => location.protocol === "https:", []);
   const { t } = useTranslation("connections");
+  const isMobile = useIsMobile();
 
   // On first mount, sync statuses and refresh
   // biome-ignore lint/correctness/useExhaustiveDependencies: This can cause the icon to refresh too often
@@ -92,36 +96,34 @@ export const Connections = () => {
   }, [connections]);
 
   return (
-    <div className="space-y-6 p-6">
-      <header className="flex items-start justify-between">
-        <div className="flex items-stretch gap-3">
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/" })}
-            className="flex items-center justify-center w-9 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            aria-label="Go back"
-          >
-            <ArrowLeft className="size-5" />
-          </button>
-          <div>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight">
-              {t("page.title")}
-            </h1>
-            <p className="lg:w-4/6 md:w-5/6 text-slate-500 dark:text-slate-400 mt-1">
+    <PageLayout
+      label={t("page.title")}
+      leftBar={<Sidebar />}
+      actions={[
+        {
+          key: "addConnection",
+          icon: RouterIcon,
+          label: isMobile ? undefined : t("button.addConnection"),
+          onClick: () => setAddOpen(true),
+          ariaLabel: t("button.addConnection"),
+        },
+      ]}
+      contentClassName="w-full"
+    >
+      <div className="space-y-6 w-full">
+        {!isMobile && (
+          <>
+            <p className="text-slate-500 dark:text-slate-400 text-sm">
               {t("page.description")}
             </p>
-          </div>
-        </div>
-        <div className="flex flex-col items-end ml-2 gap-2">
-          <Button onClick={() => setAddOpen(true)} className="gap-2">
-            <RouterIcon className="size-5" />
-            {t("button.addConnection")}
-          </Button>
-          <LanguageSwitcher />
-        </div>
-      </header>
+            <div className="flex justify-end">
+              <LanguageSwitcher />
+            </div>
+            <Separator />
+          </>
+        )}
 
-      <Separator />
+        {isMobile && <Separator className="mt-2" />}
 
       {sorted.length === 0 ? (
         <Card className="border-dashed">
@@ -141,7 +143,7 @@ export const Connections = () => {
           </CardFooter>
         </Card>
       ) : (
-        <div className="grid gap-4 grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+        <div className={cn("grid gap-4", isMobile ? "grid-cols-1" : "grid-cols-1 lg:grid-cols-2 xl:grid-cols-3")}>
           {sorted.map((c) => (
             <ConnectionCard
               key={c.id}
@@ -241,7 +243,8 @@ export const Connections = () => {
           }
         }}
       />
-    </div>
+      </div>
+    </PageLayout>
   );
 };
 

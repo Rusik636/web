@@ -6,6 +6,8 @@ import type { TFunction } from "i18next";
 import { InboxIcon } from "lucide-react";
 import { Fragment, Suspense, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { useIsMobile } from "@meshtastic/ui";
+import { cn } from "@core/utils/cn.ts";
 
 export interface ChannelChatProps {
   messages?: Message[];
@@ -96,16 +98,20 @@ const MessageSkeleton = () => {
 
 const EmptyState = () => {
   const { t } = useTranslation("messages");
+  const isMobile = useIsMobile();
   return (
-    <div className="flex flex-1 flex-col place-content-center place-items-center p-8 text-slate-500 dark:text-slate-400">
-      <InboxIcon className="mb-2 h-8 w-8" />
-      <span className="text-sm">{t("emptyState.text")}</span>
+    <div className="flex flex-col items-center justify-center p-8 text-slate-500 dark:text-slate-400">
+      <InboxIcon className={cn("mb-3", isMobile ? "h-10 w-10" : "h-12 w-12")} />
+      <span className={cn("text-center", isMobile ? "text-sm" : "text-base")}>
+        {t("emptyState.text")}
+      </span>
     </div>
   );
 };
 
 export const ChannelChat = ({ messages = [] }: ChannelChatProps) => {
   const { i18n, t } = useTranslation();
+  const isMobile = useIsMobile();
 
   const locale = useMemo(
     () =>
@@ -137,28 +143,45 @@ export const ChannelChat = ({ messages = [] }: ChannelChatProps) => {
 
   if (!messages.length) {
     return (
-      <div className="flex flex-1 flex-col items-center justify-center">
+      <div className="flex-1 flex items-center justify-center min-h-0 overflow-hidden">
         <EmptyState />
       </div>
     );
   }
 
   return (
-    <ul className="flex flex-col-reverse flex-grow overflow-y-auto px-3 py-2">
-      {groups.map(({ dayKey, label, items }) => (
-        <Fragment key={dayKey}>
-          {/* Render messages first, then delimiter — with flex-col-reverse this shows the delimiter above that day's messages */}
-          {items.map((message) => (
-            <Suspense
-              key={message.messageId ?? `${message.from}-${message.date}`}
-              fallback={<MessageSkeleton />}
-            >
-              <MessageItem message={message} />
-            </Suspense>
-          ))}
-          <DateDelimiter label={label} />
-        </Fragment>
-      ))}
-    </ul>
+    <div 
+      className="flex-1 overflow-y-auto min-h-0 w-full"
+      style={{ 
+        WebkitOverflowScrolling: "touch",
+        overscrollBehavior: "contain",
+        width: "100%",
+        maxWidth: "100vw",
+        minWidth: 0,
+        margin: 0,
+        padding: 0,
+        boxSizing: "border-box",
+        transform: "none"
+      }}
+    >
+      <ul className={cn(
+        "flex flex-col-reverse w-full min-h-full",
+        isMobile ? "px-3 py-3" : "px-4 py-4"
+      )}>
+        {groups.map(({ dayKey, label, items }) => (
+          <Fragment key={dayKey}>
+            {items.map((message) => (
+              <Suspense
+                key={message.messageId ?? `${message.from}-${message.date}`}
+                fallback={<MessageSkeleton />}
+              >
+                <MessageItem message={message} />
+              </Suspense>
+            ))}
+            <DateDelimiter label={label} />
+          </Fragment>
+        ))}
+      </ul>
+    </div>
   );
 };

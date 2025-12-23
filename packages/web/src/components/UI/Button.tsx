@@ -61,6 +61,9 @@ const Button = ({
         buttonVariants({ variant, size, className }),
         { "cursor-not-allowed": disabled },
         "inline-flex items-center",
+        "touch-manipulation",
+        "gpu-accelerated smooth-transition",
+        "active:scale-[0.98]",
       )}
       disabled={disabled}
       {...props}

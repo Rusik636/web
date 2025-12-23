@@ -328,7 +328,7 @@ const ConfigPage = () => {
 
   return (
     <PageLayout
-      contentClassName="overflow-auto"
+      contentClassName="flex-1 min-h-0 overflow-auto w-full"
       leftBar={leftSidebar}
       label={activeSection?.label ?? ""}
       actions={actions}
